@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#008069">
+  <title>Kumari Strangers — Chat with a random stranger</title>
+
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #008069;
+      --green2: #00a884;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #111b21;
+      --muted: #667781;
+      --border: #e9edef;
+      --chatbg: #efeae2;
+      --mine: #d9fdd3;
+      --red: #d93025;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .mi {
+      font-family: "Material Icons Round";
+      font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+      letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
+      -webkit-font-feature-settings: "liga"; font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased; vertical-align: middle;
+    }
+
+    /* ---------- App bar ---------- */
+    .appbar {
+      background: var(--green); color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 14px 16px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+    .online-pill {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 20px;
+    }
+    .online-pill i { width: 8px; height: 8px; border-radius: 50%; background: #5cff9d; display: block; }
+
+    .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; }
+    .bigicon {
+      width: 74px; height: 74px; border-radius: 50%; background: #e7f8f3; color: var(--green2);
+      display: grid; place-items: center; margin: 0 auto 14px;
+    }
+    .bigicon .mi { font-size: 40px; }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .steps { text-align: left; margin: 20px 0 6px; display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.4; }
+    .step .ico {
+      flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--green);
+      display: grid; place-items: center;
+    }
+    .step .ico .mi { font-size: 21px; }
+
+    .stats { display: flex; gap: 10px; margin: 18px 0; }
+    .stat { flex: 1; background: var(--bg); border-radius: 12px; padding: 12px 6px; }
+    .stat b { display: block; font-size: 24px; font-weight: 700; }
+    .stat small { color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .stat small .mi { font-size: 15px; }
+
+    .age-check { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; margin-bottom: 14px; cursor: pointer; }
+    .age-check input { width: 20px; height: 20px; accent-color: var(--green2); }
+
+    .start-btn {
+      width: 100%; border: none; background: var(--green2); color: #fff; padding: 15px; border-radius: 28px;
+      font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    .start-btn:active { opacity: .85; }
+    .start-btn.cancel { background: #8696a0; }
+
+    #message { margin-top: 12px; color: var(--green); font-size: 14px; font-weight: 600; min-height: 20px; }
+    #spinner {
+      display: none; width: 30px; height: 30px; margin: 14px auto 0; border-radius: 50%;
+      border: 3px solid #d5ece6; border-top-color: var(--green2); animation: spin .9s linear infinite;
+    }
+    .searching #spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Safety + developer ---------- */
+    .title-row { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+    .title-row .mi { color: var(--green2); }
+    .safety p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .dev-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .dev-av {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff;
+      display: grid; place-items: center;
+    }
+    .dev-head b { display: block; font-size: 15px; }
+    .dev-head small { color: var(--muted); font-size: 12px; }
+    .links { display: flex; gap: 10px; }
+    .links a {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 6px;
+      font-size: 13px; font-weight: 600; overflow: hidden;
+    }
+    .links a:active { background: var(--bg); }
+    .links svg { width: 20px; height: 20px; flex: none; }
+    .links .ig svg { color: #c13584; }
+    .links .fb svg { color: #1877f2; }
+    .links span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 14px 10px 24px; }
+
+    /* ---------- Chat ---------- */
+    #chat { display: none; flex-direction: column; height: 100vh; height: 100dvh; max-width: 620px; margin: 0 auto; background: var(--chatbg); }
+    .inchat .appbar, .inchat .wrap, .inchat footer { display: none; }
+    .inchat #chat { display: flex; }
+
+    #chat-head {
+      background: var(--green); color: #fff; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); gap: 6px;
+    }
+    .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #avatar { width: 40px; height: 40px; border-radius: 50%; background: #cfd8dc; color: #fff; display: grid; place-items: center; flex: none; }
+    .who b { display: block; font-size: 16px; }
+    .who small { font-size: 12px; opacity: .85; }
+    .btns { display: flex; }
+    .btns button {
+      border: none; background: none; color: #fff; cursor: pointer; padding: 4px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10px; font-weight: 600;
+    }
+    .btns button .mi { font-size: 24px; }
+    .btns button:active { opacity: .6; }
+
+    #messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .bubble {
+      max-width: 80%; padding: 7px 10px 4px; border-radius: 8px; background: #fff; align-self: flex-start;
+      font-size: 15px; line-height: 1.35; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    }
+    .bubble.me { background: var(--mine); align-self: flex-end; }
+    .bubble .time { display: block; text-align: right; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sys {
+      align-self: center; text-align: center; font-size: 12.5px; color: #54656f; background: #fff5c4;
+      padding: 6px 12px; border-radius: 8px; margin: 6px 0; max-width: 90%;
+    }
+
+    #chips { display: flex; gap: 8px; padding: 6px 12px; overflow-x: auto; }
+    #chips button {
+      flex: none; border: none; background: #fff; color: var(--green); padding: 8px 14px; border-radius: 18px;
+      font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    }
+
+    #chat-form {
+      display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: var(--bg);
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    #chat-form input {
+      flex: 1; padding: 12px 16px; border-radius: 24px; border: none; font-size: 16px; background: #fff; outline: none; color: var(--text);
+    }
+    #chat-form input:disabled { background: #e6e9eb; }
+    #chat-form button {
+      border: none; background: var(--green2); color: #fff; width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer; flex: none;
+    }
+    #chat-form button:disabled { background: #b5bfc5; }
+  </style>
+</head>
+
+<body>
+
+  <div class="appbar">
+    <div class="brand"><span class="mi">forum</span> Kumari Strangers</div>
+    <div class="online-pill"><i></i><span id="online-pill">… online</span></div>
+  </div>
+
+  <main>
+    <div class="wrap">
+
+      <div class="card hero">
+        <div class="bigicon"><span class="mi">chat</span></div>
+        <h1>Chat with a random stranger</h1>
+        <p class="sub">Anonymous one-to-one chat. No login. No profile.</p>
+
+        <div class="steps">
+          <div class="step"><div class="ico"><span class="mi">verified_user</span></div><div>Confirm you are 18 or older</div></div>
+          <div class="step"><div class="ico"><span class="mi">touch_app</span></div><div>Tap <b>Start Chat</b> to get matched</div></div>
+          <div class="step"><div class="ico"><span class="mi">skip_next</span></div><div>Don't like the chat? Tap <b>Next</b> anytime</div></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="stat-online">–</b><small><span class="mi">people</span> Online now</small></div>
+          <div class="stat"><b id="stat-wait">–</b><small><span class="mi">search</span> Waiting</small></div>
+        </div>
+
+        <label class="age-check"><input type="checkbox" id="age"> I am 18+ and will be respectful</label>
+
+        <button class="start-btn" id="start-btn"><span class="mi">chat_bubble</span><span id="start-label">Start Chat</span></button>
+
+        <div id="spinner"></div>
+        <p id="message"></p>
+      </div>
+
+      <div class="card safety">
+        <div class="title-row"><span class="mi">shield</span> Stay safe</div>
+        <p>Never share your phone number, address, passwords or send money to a stranger. If someone makes you uncomfortable, tap the Report button and leave.</p>
+      </div>
+
+      <div class="card dev">
+        <div class="title-row"><span class="mi">code</span> Developer</div>
+        <div class="dev-head">
+          <div class="dev-av"><span class="mi">person</span></div>
+          <div><b id="dev-name">F R Rabbi</b><small>Developer of Kumari Strangers</small></div>
+        </div>
+        <div class="links">
+          <a id="link-ig" class="ig" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+            <span id="ig-text">Instagram</span>
+          </a>
+          <a id="link-fb" class="fb" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            <span id="fb-text">Facebook</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="chat">
+      <div id="chat-head">
+        <div class="who">
+          <div id="avatar"><span class="mi">person</span></div>
+          <div><b>Stranger</b><small id="peer-status">Online</small></div>
+        </div>
+        <div class="btns">
+          <button type="button" id="btn-exit"><span class="mi">close</span>Exit</button>
+          <button type="button" id="btn-next"><span class="mi">skip_next</span>Next</button>
+          <button type="button" id="btn-report"><span class="mi">flag</span>Report</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+      <div id="chips">
+        <button type="button">Hi</button>
+        <button type="button">How is your day?</button>
+        <button type="button">Favourite song?</button>
+        <button type="button">Tell me something random</button>
+      </div>
+      <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="Type a message" maxlength="500" autocomplete="off">
+        <button type="submit" id="send-btn" aria-label="Send"><span class="mi">send</span></button>
+      </form>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Kumari Strangers &middot; Developed by F R Rabbi</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getDatabase, ref, set, get, remove, push, onValue, onChildAdded, onDisconnect
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // =====================================================
+    //  ডেভেলপারের তথ্য — এখানে নিজের আসল ID বসান
+    // =====================================================
+    const DEV = {
+      name: "F R Rabbi",
+      instagram: "_rabbi.exe",                 // যেমন: fr_rabbi (@ ছাড়া)
+      facebook: "https://facebook.com/frrabbi0"     // পুরো Facebook profile link
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuzOkTVCnDtFYf4vDCG7xoWeHPoGPLhEE",
+      authDomain: "chatting-af1df.firebaseapp.com",
+      databaseURL: "https://chatting-af1df-default-rtdb.firebaseio.com",
+      projectId: "chatting-af1df",
+      storageBucket: "chatting-af1df.firebasestorage.app",
+      messagingSenderId: "743860704426",
+      appId: "1:743860704426:web:52bc23a9ebb86f6b24ecd3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- Developer links ----------
+    $("dev-name").textContent = DEV.name;
+    $("link-ig").href = "https://instagram.com/" + DEV.instagram;
+    $("ig-text").textContent = "@" + DEV.instagram;
+    $("link-fb").href = DEV.facebook;
+
+    // ---------- State ----------
+    let me = null;
+    let roomId = null;
+    let inRoom = false;
+    let busy = false;
+    let searching = false;
+    let unsubMatch = null, unsubMsgs = null, unsubLeft = null;
+    let pollTimer = null;
+    let lastSent = 0;
+
+    // ---------- UI helpers ----------
+    function setMsg(t) { $("message").textContent = t; }
+
+    function setSearchingUI(on) {
+      $("start-label").textContent = on ? "Cancel" : "Start Chat";
+      $("start-btn").classList.toggle("cancel", on);
+      document.body.classList.toggle("searching", on);
+    }
+
+    function fmtTime(ts) {
+      return new Date(ts || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function addBubble(text, mine, ts) {
+      const d = document.createElement("div");
+      d.className = "bubble" + (mine ? " me" : "");
+      const t = document.createElement("span");
+      t.textContent = text;                 // textContent = নিরাপদ
+      const tm = document.createElement("span");
+      tm.className = "time";
+      tm.textContent = fmtTime(ts);
+      d.appendChild(t);
+      d.appendChild(tm);
+      $("messages").appendChild(d);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      $("chips").style.display = "none";
+    }
+
+    function addSys(text) {
+      const d = document.createElement("div");
+      d.className = "sys";
+      d.textContent = text;
+      $("messages").appendChild(d);
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    function setInputEnabled(on) {
+      $("chat-input").disabled = !on;
+      $("send-btn").disabled = !on;
+      if (on) $("chat-input").focus();
+    }
+
+    // ---------- Auth + live online count ----------
+    async function ensureAuth() {
+      if (auth.currentUser) return auth.currentUser.uid;
+      const cred = await signInAnonymously(auth);
+      return cred.user.uid;
+    }
+
+    async function initPresence() {
+      try {
+        me = await ensureAuth();
+
+        onValue(ref(db, ".info/connected"), (s) => {
+          if (s.val() === true) {
+            const p = ref(db, "presence/" + me);
+            onDisconnect(p).remove();
+            set(p, true).catch(() => {});
+          }
+        });
+
+        onValue(ref(db, "presence"), (s) => {
+          const n = s.exists() ? s.size : 1;
+          $("stat-online").textContent = n;
+          $("online-pill").textContent = n + " online";
+        });
+
+        onValue(ref(db, "waiting"), (s) => {
+          $("stat-wait").textContent = s.exists() ? s.size : 0;
+        });
+      } catch (e) {
+        console.error(e);
+        $("online-pill").textContent = "offline";
+      }
+    }
+
+    // ---------- Matching ----------
+    function stopSearching() {
+      searching = false;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (unsubMatch) { unsubMatch(); unsubMatch = null; }
+      if (me) {
+        onDisconnect(ref(db, "waiting/" + me)).cancel().catch(() => {});
+        remove(ref(db, "waiting/" + me)).catch(() => {});
+      }
+      setSearchingUI(false);
+    }
+
+    async function joinRoom(id) {
+      if (inRoom) return;
+      stopSearching();
+      try { await remove(ref(db, "matches/" + me)); } catch (e) {}
+      enterRoom(id);
+    }
+
+    async function checkMatch() {
+      try {
+        const s = await get(ref(db, "matches/" + me));
+        if (s.exists()) await joinRoom(s.val());
+      } catch (e) {}
+    }
+
+    async function findPartner(onlyGreater) {
+      if (busy || inRoom) return inRoom;
+      busy = true;
+      try {
+        const snap = await get(ref(db, "waiting"));
+        if (!snap.exists()) return false;
+
+        const all = snap.val();
+        const candidates = Object.keys(all)
+          .filter((id) => id !== me && (!onlyGreater || id > me))
+          .sort((a, b) => all[a] - all[b]);
+
+        for (const cid of candidates) {
+          const still = await get(ref(db, "waiting/" + cid));
+          if (!still.exists()) continue;
+
+          const newRoom = push(ref(db, "rooms")).key;
+
+          try {
+            await set(ref(db, "matches/" + me), newRoom);
+          } catch (e) {
+            busy = false;
+            await checkMatch();
+            return inRoom;
+          }
+
+          try {
+            await set(ref(db, "rooms/" + newRoom), {
+              users: { [me]: true, [cid]: true },
+              created: Date.now()
+            });
+          } catch (e) {
+            await remove(ref(db, "matches/" + me)).catch(() => {});
+            continue;
+          }
+
+          try {
+            await set(ref(db, "matches/" + cid), newRoom);
+          } catch (e) {
+            await remove(ref(db, "rooms/" + newRoom)).catch(() => {});
+            await remove(ref(db, "matches/" + me)).catch(() => {});
+            continue;
+          }
+
+          await remove(ref(db, "waiting/" + cid)).catch(() => {});
+          await remove(ref(db, "matches/" + me)).catch(() => {});
+          stopSearching();
+          enterRoom(newRoom);
+          return true;
+        }
+        return false;
+      } catch (e) {
+        console.error(e);
+        return false;
+      } finally {
+        busy = false;
+      }
+    }
+
+    async function startSearch() {
+      if (searching || inRoom) return;
+      if (!$("age").checked) {
+        setMsg("Please tick the 18+ box first.");
+        return;
+      }
+      searching = true;
+      setSearchingUI(true);
+      setMsg("Finding someone for you...");
+      try {
+        me = await ensureAuth();
+        await remove(ref(db, "matches/" + me)).catch(() => {});
+
+          if (await findPartner(false)) return;
+        if (!searching) return;
+
+        await set(ref(db, "waiting/" + me), Date.now());
+        onDisconnect(ref(db, "waiting/" + me)).remove();
+        setMsg("Waiting for someone to join...");
+
+        unsubMatch = onValue(ref(db, "matches/" + me), (s) => {
+          if (s.exists() && !busy && !inRoom) joinRoom(s.val());
+        });
+
+        pollTimer = setInterval(() => {
+          if (!busy && !inRoom && searching) findPartner(true);
+        }, 3000);
+      } catch (e) {
+        console.error(e);
+        searching = false;
+        setSearchingUI(false);
+        setMsg("Error: " + (e.code || e.message));
+      }
+    }
+
+    function cancelSearch() { stopSearching(); setMsg(""); }
+
+    // ---------- Chat room ----------
+    function enterRoom(id) {
+      if (inRoom) return;
+      inRoom = true;
+      roomId = id;
+      setMsg("");
+      $("messages").innerHTML = "";
+      $("chips").style.display = "flex";
+      $("peer-status").textContent = "Online";
+      document.body.classList.add("inchat");
+      addSys("You are connected to a stranger. Messages are anonymous. Do not share personal information.");
+      setInputEnabled(true);
+
+      onDisconnect(ref(db, "rooms/" + id + "/left/" + me)).set(true);
+
+      unsubMsgs = onChildAdded(ref(db, "rooms/" + id + "/messages"), (s) => {
+        const m = s.val();
+        if (m && typeof m.text === "string") addBubble(m.text, m.from === me, m.ts);
+      });
+
+      unsubLeft = onValue(ref(db, "rooms/" + id + "/left"), (s) => {
+        if (!s.exists()) return;
+        const others = Object.keys(s.val()).filter((k) => k !== me);
+        if (others.length) {
+          addSys("Stranger left the chat. Tap Next to meet someone new.");
+          $("peer-status").textContent = "Left the chat";
+          setInputEnabled(false);
+        }
+      });
+    }
+
+    function leaveRoom() {
+      if (!inRoom) return;
+      const id = roomId;
+      if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+      if (unsubLeft) { unsubLeft(); unsubLeft = null; }
+      const myLeft = ref(db, "rooms/" + id + "/left/" + me);
+      onDisconnect(myLeft).cancel().catch(() => {});
+      set(myLeft, true).catch(() => {});
+      inRoom = false;
+      roomId = null;
+      document.body.classList.remove("inchat");
+    }
+
+    async function sendText(text) {
+      if (!inRoom) return;
+      text = text.trim();
+      if (!text) return;
+      const now = Date.now();
+      if (now - lastSent < 700) return;
+      lastSent = now;
+      try {
+        await push(ref(db, "rooms/" + roomId + "/messages"), {
+          text: text.slice(0, 500), from: me, ts: now
+        });
+      } catch (err) {
+        addSys("Message failed: " + (err.code || err.message));
+      }
+    }
+
+    async function reportStranger() {
+      if (!inRoom) return;
+      if (!confirm("Report this stranger and leave the chat?")) return;
+      try {
+        await push(ref(db, "reports"), { room: roomId, by: me, ts: Date.now() });
+        leaveRoom();
+        setMsg("Reported. Thank you for keeping the community safe.");
+      } catch (err) {
+        addSys("Report failed: " + (err.code || err.message));
+      }
+    }
+
+    // ---------- Events ----------
+    $("start-btn").addEventListener("click", () => {
+      if (searching) cancelSearch(); else startSearch();
+    });
+    $("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("chat-input");
+      const t = input.value;
+      input.value = "";
+      sendText(t);
+    });
+    $("chips").querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => sendText(b.textContent));
+    });
+    $("btn-exit").addEventListener("click", () => { leaveRoom(); setMsg(""); });
+    $("btn-next").addEventListener("click", () => { leaveRoom(); startSearch(); });
+    $("btn-report").addEventListener("click", reportStranger);
+
+    initPresence();
+  </script>
+
+</body>
+</html>
