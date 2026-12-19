@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#008069">
+  <title>Kumari Strangers — Chat with a random stranger</title>
+
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #008069;
+      --green2: #00a884;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #111b21;
+      --muted: #667781;
+      --border: #e9edef;
+      --chatbg: #efeae2;
+      --mine: #d9fdd3;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .mi {
+      font-family: "Material Icons Round";
+      font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+      letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
+      -webkit-font-feature-settings: "liga"; font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased; vertical-align: middle;
+    }
+
+    /* ---------- App bar ---------- */
+    .appbar {
+      background: var(--green); color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 14px 16px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+    .online-pill {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 20px;
+    }
+    .online-pill i { width: 8px; height: 8px; border-radius: 50%; background: #5cff9d; display: block; }
+
+    .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+    /* ---------- Hero ---------- */
+    .hero { text-align: center; }
+    .bigicon {
+      width: 74px; height: 74px; border-radius: 50%; background: #e7f8f3; color: var(--green2);
+      display: grid; place-items: center; margin: 0 auto 14px;
+    }
+    .bigicon .mi { font-size: 40px; }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .steps { text-align: left; margin: 20px 0 6px; display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.4; }
+    .step .ico {
+      flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--green);
+      display: grid; place-items: center;
+    }
+    .step .ico .mi { font-size: 21px; }
+
+    .stats { display: flex; gap: 10px; margin: 18px 0; }
+    .stat { flex: 1; background: var(--bg); border-radius: 12px; padding: 12px 6px; }
+    .stat b { display: block; font-size: 24px; font-weight: 700; }
+    .stat small { color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .stat small .mi { font-size: 15px; }
+
+    .age-check { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; margin-bottom: 14px; cursor: pointer; }
+    .age-check input { width: 20px; height: 20px; accent-color: var(--green2); }
+
+    .start-btn {
+      width: 100%; border: none; background: var(--green2); color: #fff; padding: 15px; border-radius: 28px;
+      font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    .start-btn:active { opacity: .85; }
+    .start-btn.cancel { background: #8696a0; }
+
+    #message { margin-top: 12px; color: var(--green); font-size: 14px; font-weight: 600; min-height: 20px; }
+    #spinner {
+      display: none; width: 30px; height: 30px; margin: 14px auto 0; border-radius: 50%;
+      border: 3px solid #d5ece6; border-top-color: var(--green2); animation: spin .9s linear infinite;
+    }
+    .searching #spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Safety + developer ---------- */
+    .title-row { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+    .title-row .mi { color: var(--green2); }
+    .rules { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .rules li { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .rules .mi { font-size: 18px; color: var(--green2); flex: none; margin-top: 1px; }
+
+    .dev-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .dev-av {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff;
+      display: grid; place-items: center;
+    }
+    .dev-head b { display: block; font-size: 15px; }
+    .dev-head small { color: var(--muted); font-size: 12px; }
+    .links { display: flex; gap: 10px; }
+    .links a {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 6px;
+      font-size: 13px; font-weight: 600; overflow: hidden;
+    }
+    .links a:active { background: var(--bg); }
+    .links svg { width: 20px; height: 20px; flex: none; }
+    .links .ig svg { color: #c13584; }
+    .links .fb svg { color: #1877f2; }
+    .links span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 14px 10px 24px; }
+
+    /* ---------- Chat ---------- */
+    #chat { display: none; flex-direction: column; height: 100vh; height: 100dvh; max-width: 620px; margin: 0 auto; background: var(--chatbg); }
+    .inchat .appbar, .inchat .wrap, .inchat footer { display: none; }
+    .inchat #chat { display: flex; }
+
+    #chat-head {
+      background: var(--green); color: #fff; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); gap: 6px;
+    }
+    .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #avatar { width: 40px; height: 40px; border-radius: 50%; background: #cfd8dc; color: #fff; display: grid; place-items: center; flex: none; }
+    .who b { display: block; font-size: 16px; }
+    .who small { font-size: 12px; opacity: .85; }
+    .btns { display: flex; }
+    .btns button {
+      border: none; background: none; color: #fff; cursor: pointer; padding: 4px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10px; font-weight: 600;
+    }
+    .btns button .mi { font-size: 24px; }
+    .btns button:active { opacity: .6; }
+
+    #messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+
+    .msg { display: flex; flex-direction: column; align-items: flex-start; align-self: flex-start; max-width: 80%; }
+    .msg.me { align-items: flex-end; align-self: flex-end; }
+    .bubble {
+      padding: 7px 10px 4px; border-radius: 8px; background: #fff; cursor: pointer;
+      font-size: 15px; line-height: 1.35; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    }
+    .msg.me .bubble { background: var(--mine); }
+    .bubble.hiddenmsg { font-style: italic; color: var(--muted); font-size: 13px; }
+    .bubble .time { display: block; text-align: right; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .reacts:empty { display: none; }
+    .chip {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1px 7px;
+      font-size: 13px; cursor: pointer; box-shadow: 0 1px 1px rgba(0,0,0,.08);
+    }
+    .chip.mine { border-color: var(--green2); background: #e7f8f3; }
+
+    .picker {
+      display: none; background: #fff; border-radius: 24px; padding: 3px 6px; margin-top: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); gap: 2px;
+    }
+    .picker.open { display: flex; }
+    .picker button { border: none; background: none; font-size: 22px; padding: 4px 6px; cursor: pointer; }
+    .picker button:active { transform: scale(1.25); }
+
+    .sys {
+      align-self: center; text-align: center; font-size: 12.5px; color: #54656f; background: #fff5c4;
+      padding: 6px 12px; border-radius: 8px; margin: 6px 0; max-width: 90%;
+    }
+
+    #typing { display: none; padding: 0 12px 6px; }
+    #typing .dots {
+      display: inline-flex; gap: 4px; background: #fff; padding: 11px 14px; border-radius: 8px;
+      box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    }
+    #typing .dots i {
+      width: 7px; height: 7px; border-radius: 50%; background: #8696a0; display: block;
+      animation: bounce 1.2s infinite;
+    }
+    #typing .dots i:nth-child(2) { animation-delay: .2s; }
+    #typing .dots i:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 18px; padding: 26px 22px 18px; width: min(100%, 340px);
+      text-align: center; animation: pop .2s ease-out;
+    }
+    @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-ico {
+      width: 64px; height: 64px; border-radius: 50%; background: #fdecea; color: #d93025;
+      display: grid; place-items: center; margin: 0 auto 14px;
+    }
+    .modal-ico .mi { font-size: 34px; }
+    .modal-card h3 { font-size: 19px; margin-bottom: 6px; }
+    .modal-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+    .modal-next {
+      width: 100%; border: none; background: var(--green2); color: #fff; padding: 14px; border-radius: 26px;
+      font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    .modal-next:active { opacity: .85; }
+    .modal-exit {
+      width: 100%; border: none; background: none; color: var(--muted); padding: 12px; margin-top: 4px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    #warn {
+      display: none; margin: 0 12px 6px; padding: 8px 12px; border-radius: 10px;
+      background: #fdecea; color: #b3261e; font-size: 13px; font-weight: 600; align-items: center; gap: 6px;
+    }
+    #warn .mi { font-size: 18px; }
+
+    #chips { display: flex; gap: 8px; padding: 6px 12px; overflow-x: auto; }
+    #chips button {
+      flex: none; border: none; background: #fff; color: var(--green); padding: 8px 14px; border-radius: 18px;
+      font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 1px rgba(0,0,0,.1);
+    }
+
+    #chat-form {
+      display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: var(--bg);
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    #chat-form input {
+      flex: 1; padding: 12px 16px; border-radius: 24px; border: none; font-size: 16px; background: #fff; outline: none; color: var(--text);
+    }
+    #chat-form input:disabled { background: #e6e9eb; }
+    #chat-form button {
+      border: none; background: var(--green2); color: #fff; width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer; flex: none;
+    }
+    #chat-form button:disabled { background: #b5bfc5; }
+  </style>
+</head>
+
+<body>
+
+  <div class="appbar">
+    <div class="brand"><span class="mi">forum</span> Kumari Strangers</div>
+    <div class="online-pill"><i></i><span id="online-pill">… online</span></div>
+  </div>
+
+  <main>
+    <div class="wrap">
+
+      <div class="card hero">
+        <div class="bigicon"><span class="mi">chat</span></div>
+        <h1>Chat with a random stranger</h1>
+        <p class="sub">Anonymous one-to-one chat. No login. No profile.</p>
+
+        <div class="steps">
+          <div class="step"><div class="ico"><span class="mi">verified_user</span></div><div>Confirm you are 18 or older</div></div>
+          <div class="step"><div class="ico"><span class="mi">touch_app</span></div><div>Tap <b>Start Chat</b> to get matched</div></div>
+          <div class="step"><div class="ico"><span class="mi">skip_next</span></div><div>Don't like the chat? Tap <b>Next</b> anytime</div></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="stat-online">–</b><small><span class="mi">people</span> Online now</small></div>
+          <div class="stat"><b id="stat-wait">–</b><small><span class="mi">search</span> Waiting</small></div>
+        </div>
+
+        <label class="age-check"><input type="checkbox" id="age"> I am 18+ and will be respectful</label>
+
+        <button class="start-btn" id="start-btn"><span class="mi">chat_bubble</span><span id="start-label">Start Chat</span></button>
+
+        <div id="spinner"></div>
+        <p id="message"></p>
+      </div>
+
+      <div class="card safety">
+        <div class="title-row"><span class="mi">shield</span> Chat rules</div>
+        <ul class="rules">
+          <li><span class="mi">link_off</span><span>Links are blocked. You cannot send or receive any link.</span></li>
+          <li><span class="mi">phone_disabled</span><span>Phone numbers are blocked.</span></li>
+          <li><span class="mi">share</span><span>Facebook, Instagram, Telegram and WhatsApp IDs are blocked.</span></li>
+          <li><span class="mi">alternate_email</span><span>Email, Gmail and @ IDs are blocked.</span></li>
+          <li><span class="mi">block</span><span>NSFW, sexual (18+) and abusive words are blocked.</span></li>
+          <li><span class="mi">add_reaction</span><span>Tap any message to react to it.</span></li>
+          <li><span class="mi">lock</span><span>Never share your phone number, address, password or money details.</span></li>
+          <li><span class="mi">flag</span><span>Uncomfortable? Tap Report and leave.</span></li>
+        </ul>
+      </div>
+
+      <div class="card dev">
+        <div class="title-row"><span class="mi">code</span> Developer</div>
+        <div class="dev-head">
+          <div class="dev-av"><span class="mi">person</span></div>
+          <div><b id="dev-name">F R Rabbi</b><small>Developer of Kumari Strangers</small></div>
+        </div>
+        <div class="links">
+          <a id="link-ig" class="ig" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+            <span id="ig-text">Instagram</span>
+          </a>
+          <a id="link-fb" class="fb" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            <span id="fb-text">Facebook</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="chat">
+      <div id="chat-head">
+        <div class="who">
+          <div id="avatar"><span class="mi">person</span></div>
+          <div><b>Stranger</b><small id="peer-status">Online</small></div>
+        </div>
+        <div class="btns">
+          <button type="button" id="btn-save"><span class="mi">download</span>Save</button>
+          <button type="button" id="btn-exit"><span class="mi">close</span>Exit</button>
+          <button type="button" id="btn-next"><span class="mi">skip_next</span>Next</button>
+          <button type="button" id="btn-report"><span class="mi">flag</span>Report</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+      <div id="typing"><div class="dots"><i></i><i></i><i></i></div></div>
+      <div id="warn"><span class="mi">error</span><span id="warn-text"></span></div>
+      <div id="chips">
+        <button type="button">Hi</button>
+        <button type="button">How is your day?</button>
+        <button type="button">Favourite song?</button>
+        <button type="button">Tell me something random</button>
+      </div>
+      <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="Type a message" maxlength="500" autocomplete="off">
+        <button type="submit" id="send-btn" aria-label="Send"><span class="mi">send</span></button>
+      </form>
+
+      <div class="modal" id="left-modal">
+        <div class="modal-card">
+          <div class="modal-ico"><span class="mi">person_off</span></div>
+          <h3>Stranger left the chat</h3>
+          <p>Your chat partner has left. Tap Next to meet someone new.</p>
+          <button type="button" class="modal-next" id="modal-next"><span class="mi">skip_next</span>Next</button>
+          <button type="button" class="modal-exit" id="modal-save">Save this chat</button>
+          <button type="button" class="modal-exit" id="modal-exit">Exit</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>&copy; 2026 Kumari Strangers &middot; Developed by F R Rabbi</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getDatabase, ref, set, get, remove, push, onValue, onChildAdded, onChildChanged, onDisconnect
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // =====================================================
+    //  ডেভেলপারের তথ্য — এখানে নিজের আসল ID বসান
+    // =====================================================
+    const DEV = {
+      name: "F R Rabbi",
+      instagram: "_rabbi.exe",                 // যেমন: fr_rabbi (@ ছাড়া)
+      facebook: "https://facebook.com/frrabbi0"     // পুরো Facebook profile link
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuzOkTVCnDtFYf4vDCG7xoWeHPoGPLhEE",
+      authDomain: "chatting-af1df.firebaseapp.com",
+      databaseURL: "https://chatting-af1df-default-rtdb.firebaseio.com",
+      projectId: "chatting-af1df",
+      storageBucket: "chatting-af1df.firebasestorage.app",
+      messagingSenderId: "743860704426",
+      appId: "1:743860704426:web:52bc23a9ebb86f6b24ecd3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const $ = (id) => document.getElementById(id);
+
+    // =====================================================
+    //  Reaction তালিকা (চাইলে বদলাতে পারেন)
+    // =====================================================
+    const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+
+    // =====================================================
+    //  Text filter: link + 18+/abusive শব্দ আটকানো
+    //  নিচের তালিকায় নিজের পছন্দমতো শব্দ যোগ/বাদ দিতে পারবেন
+    // =====================================================
+    const LINK_RE = new RegExp(
+      "(https?:\\/\\/|ftp:\\/\\/|www\\s*\\.|\\bt\\.me\\b|\\bwa\\.me\\b|\\bbit\\.ly\\b|" +
+      "\\b[a-z0-9-]{2,}\\s*(?:\\.|\\(dot\\)|\\[dot\\]|\\sdot\\s)\\s*" +
+      "(?:com|net|org|info|io|xyz|app|link|gg|shop|site|online|club|top|vip|live|chat|cloud|page|dev|ai|bd|biz|store|click|fun|world|tk|ml|ga|cf|ru|pk)\\b)",
+      "i"
+    );
+
+    // লম্বা শব্দ: অক্ষরের মাঝে space/চিহ্ন দিয়ে লুকালেও ধরা পড়বে
+    const STRONG = [
+      "fuck", "porn", "pussy", "blowjob", "handjob", "horny", "nudes", "sexting", "asshole",
+      "bitch", "whore", "slut", "faggot", "nigger", "nigga", "motherfucker", "dickhead",
+      "bokachoda", "khanki", "magir", "chodna", "xvideos", "pornhub",
+      "naked", "nudity", "onlyfans", "hentai", "orgasm", "masturbat", "erotic", "fetish",
+      "vagina", "penis", "dildo", "boobies", "titties", "threesome", "gangbang", "creampie",
+      "cumshot", "jerkoff", "sexchat", "sexvideo", "nudepic", "sendnude", "stripper",
+      "madarchod", "behenchod", "bhenchod", "bhosdi", "bhosda", "chutiya", "lauda",
+      "চুদ", "মাগি", "খানকি", "পর্ন", "সেক্স", "নুনু", "বেশ্যা", "মাদারচোদ"
+    ];
+    // ছোট শব্দ: শুধু আলাদা শব্দ হিসেবে মিললে ধরবে (যাতে "class", "analysis" না আটকায়)
+    const WORDS = [
+      "sex", "sexy", "xxx", "nude", "nsfw", "dick", "cock", "boob", "boobs", "tits", "anal", "cum",
+      "fap", "cunt", "rape", "rapist", "hookup", "fuk", "fck", "retard", "choda", "chuda", "chod",
+      "randi", "bsdk", "bdsm", "milf", "wank", "lund", "chut", "gand", "gaand",
+      "porno", "kinky", "বাল", "গুদ"
+    ];
+
+    const collapse = (s) => s.replace(/(.)\1+/g, "$1");
+    const STRONG_C = STRONG.map((w) => collapse(w));
+    const WORDS_C = new Set(WORDS.map((w) => collapse(w)));
+
+    function norm(s) {
+      return s.toLowerCase()
+        .replace(/[\u200b-\u200d\ufeff]/g, "")
+        .replace(/[@4]/g, "a").replace(/0/g, "o").replace(/[1!|]/g, "i")
+        .replace(/3/g, "e").replace(/[5$]/g, "s").replace(/7/g, "t");
+    }
+
+    // ---------- ফোন নম্বর / email / gmail ----------
+    const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+    const MAIL_RE = /\b(g\s*[-_.]?\s*mail|gmial|gmeil|yahoo|hotmail|outlook|icloud|protonmail|e[-\s]?mail|mail)\b/i;
+    const NUM_RE = /(?:\d[\s\-.()+_,\/]*){7,}/;
+    const NUMWORDS = new Set([
+      "zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+      "shunno", "ek", "dui", "tin", "char", "pach", "choy", "sat", "aat", "noy"
+    ]);
+
+    function hasContact(text) {
+      // বাংলা সংখ্যা (০-৯) কে ইংরেজি সংখ্যায় বদলাই
+      const t = text.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
+      if (t.includes("@")) return true;          // email / id
+      if (MAIL_RE.test(t)) return true;          // gmail, yahoo, email ...
+      if (NUM_RE.test(t)) return true;           // ৭+ সংখ্যা = ফোন নম্বর
+      // সংখ্যা শব্দে লেখা: "zero one seven ..."
+      const words = t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+      let run = 0;
+      for (const w of words) {
+        run = NUMWORDS.has(w) ? run + 1 : 0;
+        if (run >= 6) return true;
+      }
+      return false;
+    }
+
+    // ---------- Facebook / Instagram / Telegram / WhatsApp ইত্যাদি ----------
+    const SOCIAL_STRONG = [
+      "whatsapp", "whatsap", "watsapp", "whtsapp", "facebook", "instagram", "telegram",
+      "snapchat", "tiktok", "messenger", "discord", "wechat", "viber", "skype",
+      "ফেসবুক", "ইনস্টাগ্রাম", "টেলিগ্রাম", "হোয়াটসঅ্যাপ", "হোয়াটসএপ"
+    ];
+    const SOCIAL_WORDS = ["fb", "tg", "ig", "wa", "wapp", "insta"];
+    const SOCIAL_STRONG_C = SOCIAL_STRONG.map((w) => collapse(w));
+    const SOCIAL_WORDS_C = new Set(SOCIAL_WORDS.map((w) => collapse(w)));
+
+    function hasSocial(text) {
+      const n = norm(text);
+      const squashed = collapse(n.replace(/[^a-z\u0980-\u09ff]/g, ""));
+      if (SOCIAL_STRONG_C.some((w) => squashed.includes(w))) return true;
+      const tokens = n.split(/[^a-z\u0980-\u09ff]+/).filter(Boolean);
+      return tokens.some((t) => SOCIAL_WORDS_C.has(collapse(t)));
+    }
+
+    // return: null (ঠিক আছে) | "link" | "contact" | "social" | "adult"
+    function checkText(text) {
+      if (LINK_RE.test(text)) return "link";
+      if (hasContact(text)) return "contact";
+      if (hasSocial(text)) return "social";
+      const n = norm(text);
+      const squashed = collapse(n.replace(/[^a-z\u0980-\u09ff]/g, ""));
+      if (STRONG_C.some((w) => squashed.includes(w))) return "adult";
+      const tokens = n.split(/[^a-z\u0980-\u09ff]+/).filter(Boolean);
+      if (tokens.some((t) => WORDS_C.has(collapse(t)))) return "adult";
+      return null;
+    }
+
+    let warnTimer = null;
+    function showWarn(reason) {
+      $("warn-text").textContent =
+        reason === "link" ? "Links are not allowed in this chat."
+        : reason === "contact" ? "Phone numbers, email and Gmail are not allowed."
+        : reason === "social" ? "Facebook, Instagram, Telegram and WhatsApp are not allowed."
+        : "NSFW, sexual (18+) or abusive words are not allowed.";
+      $("warn").style.display = "flex";
+      clearTimeout(warnTimer);
+      warnTimer = setTimeout(() => { $("warn").style.display = "none"; }, 3500);
+    }
+
+    // ---------- Developer links ----------
+    $("dev-name").textContent = DEV.name;
+    $("link-ig").href = "https://instagram.com/" + DEV.instagram;
+    $("ig-text").textContent = "@" + DEV.instagram;
+    $("link-fb").href = DEV.facebook;
+
+    // ---------- State ----------
+    let me = null;
+    let roomId = null;
+    let inRoom = false;
+    let busy = false;
+    let searching = false;
+    let unsubMatch = null, unsubMsgs = null, unsubChanged = null, unsubLeft = null;
+    let pollTimer = null;
+    let lastSent = 0;
+    let msgEls = {};   // messageId -> { picker, reacts, data }
+    let typingTimer = null, isTyping = false, unsubTyping = null, peerLeft = false;
+
+    // ---------- UI helpers ----------
+    function setMsg(t) { $("message").textContent = t; }
+
+    function setSearchingUI(on) {
+      $("start-label").textContent = on ? "Cancel" : "Start Chat";
+      $("start-btn").classList.toggle("cancel", on);
+      document.body.classList.toggle("searching", on);
+    }
+
+    function fmtTime(ts) {
+      return new Date(ts || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function addSys(text) {
+      const d = document.createElement("div");
+      d.className = "sys";
+      d.textContent = text;
+      $("messages").appendChild(d);
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    function setInputEnabled(on) {
+      $("chat-input").disabled = !on;
+      $("send-btn").disabled = !on;
+      if (on) $("chat-input").focus();
+    }
+
+    // ---------- Typing indicator + left popup ----------
+    function typingRef() { return ref(db, "rooms/" + roomId + "/typing/" + me); }
+
+    function setTyping(on) {
+      if (!inRoom) return;
+      if (on && !isTyping) { isTyping = true; set(typingRef(), true).catch(() => {}); }
+      if (!on && isTyping) { isTyping = false; remove(typingRef()).catch(() => {}); }
+    }
+
+    function onUserTyping() {
+      setTyping(true);
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setTyping(false), 2000);   // ২ সেকেন্ড থামলে বন্ধ
+    }
+
+    function stopTyping() { clearTimeout(typingTimer); setTyping(false); }
+
+    function showPeerTyping(on) {
+      if (peerLeft) return;
+      $("typing").style.display = on ? "block" : "none";
+      $("peer-status").textContent = on ? "typing..." : "Online";
+      if (on) $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    function showLeftModal(on) { $("left-modal").classList.toggle("open", on); }
+
+    // ---------- Reactions ----------
+    function closePickers() {
+      document.querySelectorAll(".picker.open").forEach((p) => p.classList.remove("open"));
+    }
+
+    async function toggleReaction(msgId, emoji) {
+      if (!inRoom) return;
+      const entry = msgEls[msgId];
+      const current = entry && entry.data && entry.data.reactions ? entry.data.reactions[me] : null;
+      const r = ref(db, "rooms/" + roomId + "/messages/" + msgId + "/reactions/" + me);
+      try {
+        if (current === emoji) await remove(r);
+        else await set(r, emoji);
+      } catch (e) {
+        addSys("Reaction failed: " + (e.code || e.message));
+      }
+    }
+
+    function renderReacts(msgId) {
+      const entry = msgEls[msgId];
+      if (!entry) return;
+      const box = entry.reacts;
+      box.innerHTML = "";
+      const rs = (entry.data && entry.data.reactions) || {};
+      const counts = {};
+      Object.keys(rs).forEach((uid) => { counts[rs[uid]] = (counts[rs[uid]] || 0) + 1; });
+      Object.keys(counts).forEach((emoji) => {
+        const c = document.createElement("span");
+        c.className = "chip" + (rs[me] === emoji ? " mine" : "");
+        c.textContent = emoji + (counts[emoji] > 1 ? " " + counts[emoji] : "");
+        c.addEventListener("click", () => toggleReaction(msgId, emoji));
+        box.appendChild(c);
+      });
+    }
+
+    // ---------- Messages ----------
+    function addMessage(msgId, m) {
+      const mine = m.from === me;
+      const wrap = document.createElement("div");
+      wrap.className = "msg" + (mine ? " me" : "");
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      const t = document.createElement("span");
+      // আসা message-ও যাচাই করা হয়: link বা 18+ থাকলে লুকিয়ে দেখায়
+      if (checkText(m.text)) {
+        t.textContent = "This message was hidden (blocked content).";
+        bubble.classList.add("hiddenmsg");
+      } else {
+        t.textContent = m.text;     // textContent = নিরাপদ
+      }
+      const tm = document.createElement("span");
+      tm.className = "time";
+      tm.textContent = fmtTime(m.ts);
+      bubble.appendChild(t);
+      bubble.appendChild(tm);
+
+      const reacts = document.createElement("div");
+      reacts.className = "reacts";
+
+      const picker = document.createElement("div");
+      picker.className = "picker";
+      REACTIONS.forEach((emoji) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = emoji;
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          picker.classList.remove("open");
+          toggleReaction(msgId, emoji);
+        });
+        picker.appendChild(b);
+      });
+
+      bubble.addEventListener("click", () => {
+        const wasOpen = picker.classList.contains("open");
+        closePickers();
+        if (!wasOpen) picker.classList.add("open");
+      });
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(reacts);
+      wrap.appendChild(picker);
+      $("messages").appendChild(wrap);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      $("chips").style.display = "none";
+
+      msgEls[msgId] = { picker, reacts, data: m };
+      renderReacts(msgId);
+    }
+
+    // ---------- Auth + live online count ----------
+    async function ensureAuth() {
+      if (auth.currentUser) return auth.currentUser.uid;
+      const cred = await signInAnonymously(auth);
+      return cred.user.uid;
+    }
+
+    async function initPresence() {
+      try {
+        me = await ensureAuth();
+
+        onValue(ref(db, ".info/connected"), (s) => {
+          if (s.val() === true) {
+            const p = ref(db, "presence/" + me);
+            onDisconnect(p).remove();
+            set(p, true).catch(() => {});
+          }
+        });
+
+        onValue(ref(db, "presence"), (s) => {
+          const n = s.exists() ? s.size : 1;
+          $("stat-online").textContent = n;
+          $("online-pill").textContent = n + " online";
+        });
+
+        onValue(ref(db, "waiting"), (s) => {
+          $("stat-wait").textContent = s.exists() ? s.size : 0;
+        });
+      } catch (e) {
+        console.error(e);
+        $("online-pill").textContent = "offline";
+      }
+    }
+
+    // ---------- Matching ----------
+    function stopSearching() {
+      searching = false;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (unsubMatch) { unsubMatch(); unsubMatch = null; }
+      if (me) {
+        onDisconnect(ref(db, "waiting/" + me)).cancel().catch(() => {});
+        remove(ref(db, "waiting/" + me)).catch(() => {});
+      }
+      setSearchingUI(false);
+    }
+
+    async function joinRoom(id) {
+      if (inRoom) return;
+      stopSearching();
+      try { await remove(ref(db, "matches/" + me)); } catch (e) {}
+      enterRoom(id);
+    }
+
+    async function checkMatch() {
+      try {
+        const s = await get(ref(db, "matches/" + me));
+        if (s.exists()) await joinRoom(s.val());
+      } catch (e) {}
+    }
+
+    async function findPartner(onlyGreater) {
+      if (busy || inRoom) return inRoom;
+      busy = true;
+      try {
+        const snap = await get(ref(db, "waiting"));
+        if (!snap.exists()) return false;
+
+        const all = snap.val();
+        const candidates = Object.keys(all)
+          .filter((id) => id !== me && (!onlyGreater || id > me))
+          .sort((a, b) => all[a] - all[b]);
+
+        for (const cid of candidates) {
+          const still = await get(ref(db, "waiting/" + cid));
+          if (!still.exists()) continue;
+
+          const newRoom = push(ref(db, "rooms")).key;
+
+          try {
+            await set(ref(db, "matches/" + me), newRoom);
+          } catch (e) {
+            busy = false;
+            await checkMatch();
+            return inRoom;
+          }
+
+          try {
+            await set(ref(db, "rooms/" + newRoom), {
+              users: { [me]: true, [cid]: true },
+              created: Date.now()
+            });
+          } catch (e) {
+            await remove(ref(db, "matches/" + me)).catch(() => {});
+            continue;
+          }
+
+          try {
+            await set(ref(db, "matches/" + cid), newRoom);
+          } catch (e) {
+            await remove(ref(db, "rooms/" + newRoom)).catch(() => {});
+            await remove(ref(db, "matches/" + me)).catch(() => {});
+            continue;
+          }
+
+          await remove(ref(db, "waiting/" + cid)).catch(() => {});
+          await remove(ref(db, "matches/" + me)).catch(() => {});
+          stopSearching();
+          enterRoom(newRoom);
+          return true;
+        }
+        return false;
+      } catch (e) {
+        console.error(e);
+        return false;
+      } finally {
+        busy = false;
+      }
+    }
+
+    async function startSearch() {
+      if (searching || inRoom) return;
+      if (!$("age").checked) {
+        setMsg("Please tick the 18+ box first.");
+        return;
+      }
+      searching = true;
+      setSearchingUI(true);
+      setMsg("Finding someone for you...");
+      try {
+        me = await ensureAuth();
+        await remove(ref(db, "matches/" + me)).catch(() => {});
+
+        if (await findPartner(false)) return;
+        if (!searching) return;
+
+        await set(ref(db, "waiting/" + me), Date.now());
+        onDisconnect(ref(db, "waiting/" + me)).remove();
+        setMsg("Waiting for someone to join...");
+
+        unsubMatch = onValue(ref(db, "matches/" + me), (s) => {
+          if (s.exists() && !busy && !inRoom) joinRoom(s.val());
+        });
+
+        pollTimer = setInterval(() => {
+          if (!busy && !inRoom && searching) findPartner(true);
+        }, 3000);
+      } catch (e) {
+        console.error(e);
+        searching = false;
+        setSearchingUI(false);
+        setMsg("Error: " + (e.code || e.message));
+      }
+    }
+
+    function cancelSearch() { stopSearching(); setMsg(""); }
+
+    // ---------- Chat room ----------
+    function enterRoom(id) {
+      if (inRoom) return;
+      inRoom = true;
+      roomId = id;
+      msgEls = {};
+      peerLeft = false;
+      isTyping = false;
+      showLeftModal(false);
+      $("typing").style.display = "none";
+      setMsg("");
+      $("messages").innerHTML = "";
+      $("warn").style.display = "none";
+      $("chips").style.display = "flex";
+      $("peer-status").textContent = "Online";
+      document.body.classList.add("inchat");
+      addSys("You are connected to a stranger. Links, phone numbers, email, social IDs and NSFW words are blocked. Tap a message to react.");
+      setInputEnabled(true);
+
+      onDisconnect(ref(db, "rooms/" + id + "/left/" + me)).set(true);
+      onDisconnect(ref(db, "rooms/" + id + "/typing/" + me)).remove();
+
+      unsubTyping = onValue(ref(db, "rooms/" + id + "/typing"), (s) => {
+        const v = s.val() || {};
+        showPeerTyping(Object.keys(v).some((k) => k !== me && v[k] === true));
+      });
+
+      const msgsRef = ref(db, "rooms/" + id + "/messages");
+      unsubMsgs = onChildAdded(msgsRef, (s) => {
+        const m = s.val();
+        if (m && typeof m.text === "string") addMessage(s.key, m);
+      });
+      unsubChanged = onChildChanged(msgsRef, (s) => {
+        const entry = msgEls[s.key];
+        if (entry) {
+          entry.data = s.val();
+          renderReacts(s.key);
+        }
+      });
+
+      unsubLeft = onValue(ref(db, "rooms/" + id + "/left"), (s) => {
+        if (!s.exists()) return;
+        const others = Object.keys(s.val()).filter((k) => k !== me);
+        if (others.length) {
+          peerLeft = true;
+          stopTyping();
+          $("typing").style.display = "none";
+          addSys("Stranger left the chat.");
+          $("peer-status").textContent = "Left the chat";
+          setInputEnabled(false);
+          showLeftModal(true);        // popup + Next বাটন
+        }
+      });
+    }
+
+    function leaveRoom() {
+      if (!inRoom) return;
+      const id = roomId;
+      stopTyping();
+      if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+      onDisconnect(ref(db, "rooms/" + id + "/typing/" + me)).cancel().catch(() => {});
+      showLeftModal(false);
+      $("typing").style.display = "none";
+      if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+      if (unsubChanged) { unsubChanged(); unsubChanged = null; }
+      if (unsubLeft) { unsubLeft(); unsubLeft = null; }
+      const myLeft = ref(db, "rooms/" + id + "/left/" + me);
+      onDisconnect(myLeft).cancel().catch(() => {});
+      set(myLeft, true).catch(() => {});
+      inRoom = false;
+      roomId = null;
+      document.body.classList.remove("inchat");
+    }
+
+    // return true হলে message পাঠানো হয়েছে
+    function trySend(text) {
+      if (!inRoom) return false;
+      text = text.trim();
+      if (!text) return false;
+
+      const reason = checkText(text);
+      if (reason) { showWarn(reason); return false; }
+
+      const now = Date.now();
+      if (now - lastSent < 700) return false;
+      lastSent = now;
+
+      push(ref(db, "rooms/" + roomId + "/messages"), {
+        text: text.slice(0, 500), from: me, ts: now
+      }).catch((err) => addSys("Message failed: " + (err.code || err.message)));
+      stopTyping();
+      return true;
+    }
+
+    async function reportStranger() {
+      if (!inRoom) return;
+      if (!confirm("Report this stranger and leave the chat?\n\nThe chat will be saved anonymously for review.")) return;
+      try {
+        // chat-এর কপি (বেনামে) report-এর সাথে সংরক্ষণ করি
+        const snap = await get(ref(db, "rooms/" + roomId + "/messages"));
+        const msgs = [];
+        snap.forEach((c) => {
+          const m = c.val();
+          if (m && typeof m.text === "string") {
+            msgs.push({ who: m.from === me ? "reporter" : "reported", text: m.text.slice(0, 500), ts: m.ts || 0 });
+          }
+        });
+        let against = null;
+        try {
+          const u = await get(ref(db, "rooms/" + roomId + "/users"));
+          against = Object.keys(u.val() || {}).find((k) => k !== me) || null;
+        } catch (e) {}
+        await push(ref(db, "reports"), {
+          room: roomId, by: me, against: against, ts: Date.now(), messages: msgs.slice(-100)
+        });
+        leaveRoom();
+        setMsg("Reported. Thank you for keeping the community safe.");
+      } catch (err) {
+        addSys("Report failed: " + (err.code || err.message));
+      }
+    }
+
+    // ---------- Save chat (.txt, বেনামে: "You" / "Stranger") ----------
+    function saveChat() {
+      const list = Object.keys(msgEls).map((k) => msgEls[k].data).filter(Boolean);
+      if (!list.length) { addSys("Nothing to save yet."); return; }
+      list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const lines = ["Kumari Strangers - anonymous chat", "Saved: " + new Date().toLocaleString(), ""];
+      list.forEach((m) => {
+        const who = m.from === me ? "You" : "Stranger";
+        const text = checkText(m.text) ? "[hidden: blocked content]" : m.text;
+        lines.push("[" + fmtTime(m.ts) + "] " + who + ": " + text);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "kumari-chat-" + Date.now() + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      addSys("Chat saved to your device.");
+    }
+
+    // ---------- Events ----------
+    $("start-btn").addEventListener("click", () => {
+      if (searching) cancelSearch(); else startSearch();
+    });
+    $("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("chat-input");
+      if (trySend(input.value)) input.value = "";
+    });
+    $("chips").querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => trySend(b.textContent));
+    });
+    $("messages").addEventListener("click", (e) => {
+      if (e.target.id === "messages") closePickers();
+    });
+    $("btn-save").addEventListener("click", saveChat);
+    $("modal-save").addEventListener("click", saveChat);
+    $("chat-input").addEventListener("input", onUserTyping);
+    $("modal-next").addEventListener("click", () => { leaveRoom(); startSearch(); });
+    $("modal-exit").addEventListener("click", () => { leaveRoom(); setMsg(""); });
+    $("btn-exit").addEventListener("click", () => { leaveRoom(); setMsg(""); });
+    $("btn-next").addEventListener("click", () => { leaveRoom(); startSearch(); });
+    $("btn-report").addEventListener("click", reportStranger);
+
+    initPresence();
+  </script>
+
+</body>
+</html>
